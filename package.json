@@ -1,0 +1,68 @@
+{
+  "name": "omnimesh",
+  "version": "1.0.0",
+  "description": "OmniMesh - Decentralized Wireless Infrastructure",
+  "scripts": {
+    "install:all": "npm install && cd frontend && npm install && cd ../backend && npm install && cd ../smart-contracts && npm install",
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:frontend": "cd frontend && npm start",
+    "dev:backend": "cd backend && npm run dev",
+    "build": "npm run build:frontend && npm run build:backend",
+    "build:frontend": "cd frontend && npm run build",
+    "build:backend": "cd backend && npm run build",
+    "test": "jest",
+    "test:backend": "cd backend && npm test",
+    "test:frontend": "cd frontend && npm test",
+    "test:contracts": "cd smart-contracts && npm test",
+    "test:integration": "jest --testPathPattern=tests/integration",
+    "lint": "npm run lint:frontend && npm run lint:backend",
+    "lint:frontend": "cd frontend && npm run lint",
+    "lint:backend": "cd backend && npm run lint",
+    "docker:dev": "docker-compose -f deployment/docker-compose.dev.yml up",
+    "docker:prod": "docker-compose -f deployment/docker-compose.prod.yml up",
+    "docker:build": "docker-compose -f deployment/docker-compose.dev.yml build",
+    "db:migrate": "cd backend && npx prisma migrate dev",
+    "db:seed": "cd backend && npx prisma db seed",
+    "db:reset": "cd backend && npx prisma migrate reset",
+    "contracts:deploy:testnet": "cd smart-contracts && npm run deploy:testnet",
+    "contracts:deploy:mainnet": "cd smart-contracts && npm run deploy:mainnet",
+    "contracts:test": "cd smart-contracts && npm test",
+    "k8s:deploy": "kubectl apply -f deployment/kubernetes/",
+    "k8s:delete": "kubectl delete -f deployment/kubernetes/",
+    "clean": "npm run clean:frontend && npm run clean:backend && npm run clean:contracts",
+    "clean:frontend": "cd frontend && rm -rf node_modules build",
+    "clean:backend": "cd backend && rm -rf node_modules dist",
+    "clean:contracts": "cd smart-contracts && rm -rf node_modules target"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.0",
+    "@types/node": "^18.15.0",
+    "concurrently": "^7.6.0",
+    "jest": "^29.5.0",
+    "ts-jest": "^29.1.0",
+    "typescript": "^5.0.2"
+  },
+  "workspaces": [
+    "frontend",
+    "backend",
+    "smart-contracts"
+  ],
+  "keywords": [
+    "stellar",
+    "blockchain",
+    "iot",
+    "wireless",
+    "decentralized",
+    "infrastructure"
+  ],
+  "author": "OmniMesh Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/omnimesh/omnimesh.git"
+  },
+  "bugs": {
+    "url": "https://github.com/omnimesh/omnimesh/issues"
+  },
+  "homepage": "https://omnimesh.io"
+}

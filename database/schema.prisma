@@ -1,0 +1,178 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                String   @id @default(cuid())
+  email             String   @unique
+  passwordHash      String
+  stellarAddress    String?  @unique
+  isActive          Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  // Relations
+  hotspots          Hotspot[]
+  devices           Device[]
+  rewards           RewardClaim[]
+  dataTransfers     DataTransfer[]
+
+  @@map("users")
+}
+
+model Hotspot {
+  id              String   @id @default(cuid())
+  userId          String
+  stellarHotspotId String  @unique
+  location        String
+  status          HotspotStatus @default(ACTIVE)
+  rewardRate      Float    // OMN tokens per data unit
+  latitude        Float?
+  longitude       Float?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  lastHeartbeat   DateTime @default(now())
+
+  // Relations
+  user            User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  devices         Device[]
+  dataTransfers   DataTransfer[]
+  rewardClaims    RewardClaim[]
+
+  @@map("hotspots")
+}
+
+model Device {
+  id              String     @id @default(cuid())
+  userId          String
+  stellarDeviceId String     @unique
+  hotspotId       String
+  deviceType      String
+  status          DeviceStatus @default(ACTIVE)
+  batteryLevel    Int?       // 0-100
+  lastActive      DateTime   @default(now())
+  dataUsage       Float      @default(0) // Total data usage in MB
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  // Relations
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  hotspot         Hotspot        @relation(fields: [hotspotId], references: [id], onDelete: Cascade)
+  dataTransfers   DataTransfer[]
+
+  @@map("devices")
+}
+
+model RewardPool {
+  id              String   @id @default(cuid())
+  name            String
+  totalAllocated  Float
+  totalDistributed Float   @default(0)
+  rewardPerUnit   Float    // OMN tokens per data unit
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relations
+  rewardClaims    RewardClaim[]
+
+  @@map("reward_pools")
+}
+
+model RewardClaim {
+  id              String         @id @default(cuid())
+  userId          String
+  hotspotId       String
+  rewardPoolId    String?
+  stellarClaimId  String         @unique
+  amount          Float
+  dataUnits       Float
+  status          RewardStatus   @default(PENDING)
+  createdAt       DateTime       @default(now())
+  claimedAt       DateTime?
+  verifiedAt      DateTime?
+
+  // Relations
+  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  hotspot         Hotspot       @relation(fields: [hotspotId], references: [id], onDelete: Cascade)
+  rewardPool      RewardPool?   @relation(fields: [rewardPoolId], references: [id])
+
+  @@map("reward_claims")
+}
+
+model DataTransfer {
+  id              String   @id @default(cuid())
+  deviceId        String
+  hotspotId       String
+  userId          String
+  stellarTxId     String   @unique
+  dataAmount      Float    // Data transferred in MB
+  timestamp       DateTime @default(now())
+  verified        Boolean  @default(false)
+  verifiedAt      DateTime?
+
+  // Relations
+  device          Device   @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  hotspot         Hotspot  @relation(fields: [hotspotId], references: [id], onDelete: Cascade)
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("data_transfers")
+}
+
+model NetworkStats {
+  id                String   @id @default(cuid())
+  totalHotspots     Int      @default(0)
+  activeHotspots    Int      @default(0)
+  totalDevices      Int      @default(0)
+  activeDevices     Int      @default(0)
+  totalDataTransferred Float  @default(0) // in MB
+  totalRewardsDistributed Float @default(0) // in OMN
+  lastUpdated       DateTime @default(now())
+
+  @@map("network_stats")
+}
+
+model Region {
+  id              String   @id @default(cuid())
+  name            String   @unique
+  countryCode     String
+  timezone        String?
+  totalHotspots   Int      @default(0)
+  activeHotspots  Int      @default(0)
+  totalDevices    Int      @default(0)
+  coveragePercent Float    @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("regions")
+}
+
+// Enums
+enum HotspotStatus {
+  ACTIVE
+  INACTIVE
+  MAINTENANCE
+  OFFLINE
+}
+
+enum DeviceStatus {
+  ACTIVE
+  INACTIVE
+  OFFLINE
+  ERROR
+}
+
+enum RewardStatus {
+  PENDING
+  CLAIMED
+  VERIFIED
+  REJECTED
+}

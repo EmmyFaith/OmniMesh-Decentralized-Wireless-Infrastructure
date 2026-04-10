@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: omnimesh
+  labels:
+    name: omnimesh
+    environment: production
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: omnimesh-staging
+  labels:
+    name: omnimesh-staging
+    environment: staging

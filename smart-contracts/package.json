@@ -1,0 +1,37 @@
+{
+  "name": "omnimesh-smart-contracts",
+  "version": "1.0.0",
+  "description": "OmniMesh Stellar Smart Contracts",
+  "main": "src/index.ts",
+  "scripts": {
+    "build": "soroban compile",
+    "deploy": "soroban deploy",
+    "test": "jest",
+    "lint": "eslint src/**/*.ts",
+    "clean": "rimraf build"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "^10.4.1",
+    "soroban-client": "^0.9.0"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.0",
+    "@typescript-eslint/eslint-plugin": "^5.57.0",
+    "@typescript-eslint/parser": "^5.57.0",
+    "eslint": "^8.37.0",
+    "jest": "^29.5.0",
+    "rimraf": "^4.4.1",
+    "soroban-cli": "^0.9.0",
+    "ts-jest": "^29.1.0",
+    "typescript": "^5.0.2"
+  },
+  "keywords": [
+    "stellar",
+    "soroban",
+    "smart-contracts",
+    "decentralized-wireless",
+    "iot"
+  ],
+  "author": "OmniMesh Team",
+  "license": "MIT"
+}

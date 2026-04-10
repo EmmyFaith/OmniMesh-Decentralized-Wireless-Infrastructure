@@ -1,0 +1,108 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:14
+    container_name: omnimesh-postgres
+    environment:
+      POSTGRES_DB: omnimesh
+      POSTGRES_USER: omnimesh
+      POSTGRES_PASSWORD: omnimesh123
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ../database/migrations:/docker-entrypoint-initdb.d
+    networks:
+      - omnimesh-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U omnimesh"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: omnimesh-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - omnimesh-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Backend API
+  backend:
+    build:
+      context: ../backend
+      dockerfile: ../deployment/Dockerfile.backend
+    container_name: omnimesh-backend
+    environment:
+      NODE_ENV: development
+      PORT: 3001
+      DATABASE_URL: postgresql://omnimesh:omnimesh123@postgres:5432/omnimesh
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: dev-jwt-secret-key
+      STELLAR_NETWORK: testnet
+      FRONTEND_URL: http://localhost:3000
+    ports:
+      - "3001:3001"
+    volumes:
+      - ../backend:/app
+      - /app/node_modules
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - omnimesh-network
+    command: npm run dev
+
+  # Frontend
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: ../deployment/Dockerfile.frontend
+    container_name: omnimesh-frontend
+    environment:
+      REACT_APP_API_URL: http://localhost:3001
+      REACT_APP_STELLAR_NETWORK: testnet
+    ports:
+      - "3000:3000"
+    volumes:
+      - ../frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+    networks:
+      - omnimesh-network
+    command: npm start
+
+  # Stellar Testnet (Quickstart for development)
+  stellar-testnet:
+    image: stellar/quickstart:latest
+    container_name: omnimesh-stellar-testnet
+    ports:
+      - "8000:8000"  # Horizon
+      - "8001:8001"  # Soroban RPC
+    environment:
+      - STELLAR_NETWORK=testnet
+    networks:
+      - omnimesh-network
+    command: --testnet --enable-soroban-rpc
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  omnimesh-network:
+    driver: bridge
